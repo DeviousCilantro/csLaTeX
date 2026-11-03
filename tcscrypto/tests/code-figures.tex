@@ -1,0 +1,72 @@
+% Regression fixture for the code-figure commands of tcscrypto and the
+% layout keys of codelines. Each check stops the run with an error on failure;
+% the reference checks hold from the second run on.
+\documentclass{article}
+\usepackage{xcolor}
+\usepackage[notoc]{tcscrypto}
+\usepackage{codelines}
+\usepackage{hyperref}
+\usepackage[capitalise]{cleveref}
+\CodelinesSetup{body-size=footnotesize,block-skip=\medskipamount,align-style=annotation}
+
+% A preamble definition takes precedence over the package's.
+\NewDocumentCommand{\CodeFigureFont}{}{\small}
+
+\ExplSyntaxOn
+\NewDocumentCommand{\CheckEqual}{mm}{
+    \str_if_eq:eeF {#1} {#2}
+    { \PackageError{code-figures}{Expected~`#2',~got~`#1'}{} }
+}
+\ExplSyntaxOff
+
+\begin{document}
+
+\begin{figure}[!htb]
+    \centering\CodeFigureFont
+    \begin{codebox}
+        \begin{tabular}{@{}l@{\hspace{2em}}l@{}}
+            \begin{varwidth}[t]{0.49\linewidth}
+                \vspace{0pt}
+                \underline{$\mathsf{H}_0$}\codelinesrightalign{$i$}
+                \begin{codelines}
+                    \item $k\gets0$
+                    \item \pcreturn $k$\label{line:first}
+                \end{codelines}
+            \end{varwidth}
+             &
+            \begin{varwidth}[t]{0.49\linewidth}
+                \vspace{0pt}
+                \underline{$\mathsf{H}_1$}
+                \begin{codelines}
+                    \item $k\gets0$
+                    \item \pcreturn \hybchange{$1$}\label{line:second}
+                \end{codelines}
+            \end{varwidth}
+        \end{tabular}
+    \end{codebox}
+    \caption{Two hybrids.}
+\end{figure}
+
+\begin{codebox}\begin{varwidth}{\linewidth}
+    \begin{codelines}
+        \item \pcreturn $0$\label{line:restart}
+    \end{codelines}
+\end{varwidth}\end{codebox}
+
+\SetIndentedCodeFigureWidth[2]{$x\gets y$}
+\ifdim\CodeFigureWidth>0pt\else\PackageError{code-figures}{Width not set}{}\fi
+\CodeBlockRule
+
+% The second box restarts its numbering, and cleveref capitalises line names.
+\ifcsname r@line:restart\endcsname
+    \CheckEqual{\getrefnumber{line:second}}{4}
+    \CheckEqual{\getrefnumber{line:restart}}{1}
+\fi
+\makeatletter
+\CheckEqual{\cref@codeline@name}{Line}
+\begingroup\CodeFigureFont
+    \ifx\@currsize\small\else\PackageError{code-figures}{Preamble \string\CodeFigureFont\space ignored}{}\fi
+\endgroup
+\makeatother
+See~\cref{line:first,line:restart}.
+\end{document}

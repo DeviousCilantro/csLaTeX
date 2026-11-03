@@ -8,7 +8,7 @@ date modified: Wednesday, October 14th 2026, 3:27:55 am
 
 <!-- @format -->
 
-## tcscrypto 3.9.0
+## tcscrypto 3.10.0
 
 Notation for complexity theory, cryptography and mathematical writing. The package includes complexity classes, computational problems, primitives, algorithms, probability notation, pseudocode keywords and protocol boxes.
 
@@ -154,6 +154,52 @@ Some names have separate mathematical and cryptographic meanings:
 
 For a protocol title with default settings, use `\begin{protocolbox}[][Title]`. Older single-argument titles need the empty first argument.
 
+### Code figures
+
+`codebox` is the house frame for algorithm, construction and hybrid figures: a thin black rounded rectangle on white (0.4 pt rule, 2 pt corners, 8 pt padding) that is as wide as its content and is centred. It does not split across pages, and since it is a horizontal box, its content is a `tabular` of panels or a `varwidth` around a `codelines` list. It restarts the codelines line numbers and sets algorithm names one size smaller than the surrounding code through `\CodeNameStyle`. Pass tcolorbox settings in the optional argument. Place it inside a `figure` with the caption below:
+
+```latex
+\begin{figure}[!htb]
+    \centering\CodeFigureFont
+    \begin{codebox}
+        \begin{tabular}{@{}l@{\hspace{2em}}l@{}}
+            \begin{varwidth}[t]{0.49\linewidth}
+                \vspace{0pt}
+                \underline{$\mathsf{H}_0$}
+                \begin{codelines}
+                    \item $k\sample\bits^\secpar$
+                    \item \pcreturn $\algostyle{F}(k,x)$
+                \end{codelines}
+            \end{varwidth}
+             &
+            \begin{varwidth}[t]{0.49\linewidth}
+                \vspace{0pt}
+                \underline{$\mathsf{H}_1$}
+                \begin{codelines}
+                    \item $k\sample\bits^\secpar$
+                    \item \pcreturn \hybchange{$R(x)$}
+                \end{codelines}
+            \end{varwidth}
+        \end{tabular}
+    \end{codebox}
+    \caption{Hybrids for the pseudorandomness of~$\algostyle{F}$, with the change from the previous hybrid highlighted.}
+    \label{fig:prf-hybrids}
+\end{figure}
+```
+
+| Command                                 | Meaning                                                                                       |
+| --------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `\CodeFigureFont`                       | Size of a code figure's signatures; `\normalsize`.                                            |
+| `\CodeNameSize`                         | One size smaller than the current size, from `\normalsize` down to `\scriptsize`.             |
+| `\CodeAlgostyle{name}`                  | A sans-serif name at `\CodeNameSize` in text and display styles.                              |
+| `\CodeNameStyle`                        | Within a group, sets `\algostyle` to `\CodeAlgostyle`; `codebox` calls it.                     |
+| `\SetCodeFigureWidth{widest line}`      | Sets `\CodeFigureWidth` to the line plus number column, padding and rule, at most `\linewidth`. |
+| `\SetIndentedCodeFigureWidth[n]{line}`  | The same for a line indented by `n` times `\CodeLineIndentWidth` (2 em).                       |
+| `\CodeBlockRule`                        | A 0.4 pt rule across the line, with a medium skip above and a small skip below.               |
+| `\ProtocolCodeHeader{text}`             | A codelines item whose text and number are `SteelBlue4`.                                       |
+
+The lengths `\ProofBoxSidePadding` (0.75 em) and `\ProofBoxRuleWidth` (0.5 pt) enter only the width computation. Each command, environment and length of this section is provided at the end of the preamble, and only when the document has not defined it, so a preamble definition takes precedence. The package loads varwidth, and loads tcolorbox with its `skins` library when the document has not loaded it. `\SetCodeFigureWidth` and `\ProtocolCodeHeader` need codelines.
+
 `\keywords{alpha \and beta}` prints keywords with centered-dot separators. The heading uses the class’s `\keywordname`, or bold “Keywords:” when the class has none. `aidisclosure` starts a paragraph headed “AI Disclosure and Provenance”; write the disclosure text inside the environment.
 
 ### Regression check for moving arguments
@@ -163,6 +209,14 @@ From this package directory, run:
 ```sh
 TEXINPUTS="$PWD:" latexmk -cd -pdf -interaction=nonstopmode tests/moving-arguments.tex
 ```
+
+The code-figure fixture also needs codelines:
+
+```sh
+TEXINPUTS="$PWD:$PWD/../codelines:" latexmk -cd -pdf -interaction=nonstopmode -halt-on-error tests/code-figures.tex
+```
+
+It checks that `codebox` restarts the line numbers, that cleveref with `capitalise` names lines “Line”, that a preamble definition of `\CodeFigureFont` takes precedence, and that the width helpers and the codelines layout keys compile.
 
 The fixture checks bold class names in headings and captions, upright Latin/Greek vectors, and styled vector arguments with `bm` loaded. latexmk repeats compilation so the generated contents and figure lists are read back. The bold wrapper must remain protected in moving arguments; the original AMS implementation supplies the font handling, and PDF-string registration preserves class text in bookmarks.
 

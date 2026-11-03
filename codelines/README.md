@@ -8,7 +8,7 @@ date modified: Wednesday, October 14th 2026, 3:27:55 am
 
 <!-- @format -->
 
-## codelines 2.0.1
+## codelines 2.1.0
 
 Ordinary LaTeX pseudocode, with numbered `\item` lines, ten nesting levels, and optional references. Author: Agni Datta. License: LPPL v1.3c. Requires LaTeX 2022-06-01 or later.
 
@@ -52,6 +52,8 @@ Set body and geometry keys before opening a block. Comment settings are read by 
 | `comment-color`  | xcolor expression or `inherit`                              | `black!50`                  |
 | `comment-prefix` | Arbitrary text tokens                                       | literal `**`                |
 | `comment-space`  | TeX skip following the prefix                               | `.33333em`                  |
+| `block-skip`     | TeX skip before and after every block, or `none`            | `none`                      |
+| `align-style`    | `plain`, `annotation`                                       | `plain`                     |
 | `start`          | Nonnegative integer expression; initial/reset number        | `1`                         |
 
 Size names are `normal`, `tiny`, `scriptsize`, `footnotesize`, `small`, `normalsize`, `large`, `Large`. Here `normal` preserves the surrounding size; `normalsize` explicitly selects the document’s normal size. `number-face=tt` is a convenient family switch; use `number-family=tt,number-face=bold` to select both independently. Named colors beyond xcolor’s base set require their provider to be loaded by the document.
@@ -102,7 +104,7 @@ Ordinary `\label`/`\ref` needs no reference package. Load hyperref for links. Nu
 % \cref{line:init}; \Cref{line:init}; \cref{line:init,line:end}
 ```
 
-All ten depths use cleveref’s common `codeline` type: line/lines and Line/Lines. Pre-existing names for that type are preserved, and later customization wins:
+All ten depths use cleveref’s common `codeline` type: line/lines and Line/Lines. When cleveref is loaded with `capitalise` (or `capitalize`), the lower-case name is also Line/Lines, as for cleveref’s own types. Pre-existing names for that type are preserved, and later customization wins:
 
 ```latex
 \crefname{codeline}{step}{steps}
@@ -143,7 +145,8 @@ Reference packages may precede or follow codelines in the preamble. Obey their o
 ### Layout helpers
 
 - `\codelinesbox{width}{content}` is a top-aligned parbox using its **local width**, including inside nested lists, minipages and two-column pages. Use `\linewidth` for the currently available line.
-- `\codelinesrightalign{content}` and `\codelinescenteralign{content}` add horizontal fill within that line; their content is grouped.
+- `\codelinesrightalign{content}` and `\codelinescenteralign{content}` add horizontal fill within that line; their content is grouped. With `align-style=annotation`, the right-aligned content is a hybrid-phase annotation in small grey italics between two asterisks, `* content *`.
+- `block-skip=\medskipamount` adds `\par\addvspace{\medskipamount}` before and after every codelines block, nested blocks included. Consecutive skips merge as usual.
 - `\codelinesplus` / `\codelinesminus` adjust subsequent item indentation and label separation by the configured indent. Assignments follow ordinary TeX grouping and end with the environment.
 
 Unbreakable formulas can still exceed a narrow line; supply mathematical break points or a wider layout. No overflow warning is suppressed. Place labels on the intended numbered item, before stepping a different equation/theorem counter.
