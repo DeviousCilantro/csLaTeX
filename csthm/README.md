@@ -153,7 +153,7 @@ With `auto`, `hyperref` may also be loaded after `csthm`. Deferred loading uses 
 | `families=standard\|extended`                    | `standard`    | 45 or 52 environment pairs; extended requires a style.                                                                                          |
 | `starred=unnumbered\|legacy`                     | `unnumbered`  | Ordinary non-stepping stars, or the explicitly requested historical numbered/stepping aliases.                                                  |
 | `appearance=modern\|legacy-article\|legacy-book` | `modern`      | Modern presentation, historical article group styling with `oldschool`, or book group styling with `normal`. A contradictory style is an error. |
-| `family-style={group={settings},…}`            | Empty         | Initial typography for `theorem`, `definition`, `remark`, or `highlight`.                                                                       |
+| `family-style={group={settings},…}`              | Empty         | Initial typography for `theorem`, `definition`, `remark`, or `highlight`.                                                                       |
 
 Counter/reset/family/star/appearance configuration is fixed at initial package loading. Repeated identical selections are allowed; contradictory or late changes fail. `numberwithin` remains independent of counter sharing. For example:
 
@@ -184,7 +184,7 @@ Preamble typography can also be changed without redeclaring environments:
 \CsthmSetupFamily{remark}{end-symbol={}}
 ```
 
-The four settings are `head-font`, `body-font`, `start-symbol`, and `end-symbol`. Font values accept raw switches or `normal`, `roman`, `bold`, `boldsans`, `italic`, `italics`, `sans`, `smallcaps`; they retain the historical switch semantics. An empty symbol disables it. These are group settings, not individual-environment overrides. `\CsthmSetupFamily` is preamble-only and requires a selected theorem style. Start marks precede the heading, in its font, with a nonbreaking space. Optional titles retain the existing normal-font rendering. Fancy colors remain fixed unless an explicit custom header font overrides its color.
+The four settings are `head-font`, `body-font`, `start-symbol`, and `end-symbol`. Font values accept raw switches or `normal`, `roman`, `bold`, `boldsans`, `italic`, `italics`, `sans`, `smallcaps`; each heading starts from `\normalfont`, so a heading font never inherits the body font of its environment. An empty symbol disables it. These are group settings, not individual-environment overrides. `\CsthmSetupFamily` is preamble-only and requires a selected theorem style. Start marks precede the heading, in its font, with a nonbreaking space. Optional titles retain the existing normal-font rendering. Fancy colors remain fixed unless an explicit custom header font overrides its color.
 
 `\CsthmStartMark` renders a diamond; `\SetTheoremStartSymbol{content}` replaces it. It is used by the legacy book definition group, or when explicitly selected. Existing end/QED setters and `\NoEndMark` remain available. `\CsthmConfiguration{key}` expands to the resolved `style`, `numberwithin`, `cleveref`, `counters`, `families`, `starred`, or `appearance` value for integration checks (unknown query keys return empty).
 

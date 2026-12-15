@@ -10,7 +10,7 @@ date modified: Wednesday, October 14th 2026, 3:27:55 am
 
 ## csmath
 
-A mathematical foundation with explicit font selection, theorem integration through `csthm`, and optional manuscript utilities. Author: Agni Datta. License: LPPL v1.3c. Version 1.2.3.
+A mathematical foundation with explicit font selection, theorem integration through `csthm`, and optional manuscript utilities. Author: Agni Datta. License: LPPL v1.3c. Version 1.3.3.
 
 Requires LaTeX 2022-06-01 or newer, pdfLaTeX or LuaLaTeX, and `csthm` 4.2.1 or newer. Distribute **both** `csmath.sty` and `csthm.sty`. XeLaTeX is not supported. Documents select their own languages.
 
@@ -49,24 +49,23 @@ The defaults are `mode=article`, `font=inherit`, `font-policy=compatible`, `theo
 
 ### Complete option reference
 
-Every selection is validated. Repeated identical values are harmless; contradictory values, unknown keys, invalid choices, and values on bare font aliases are errors. Options cannot reinitialize an already loaded package.
+The package validates each key and rejects contradictory values, unknown keys, and invalid choices. You can repeat the same option value, and the package uses the same configuration. If your document uses a bare font name such as `concrete`, select it with `font=concrete`.
 
-| Option                | Accepted values                                                                                      | Default / effect                                                                    |
-| --------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `mode`                | `article`, `manuscript`, `book`, `venue`                                                             | `article`; see above                                                                |
-| `font`                | `inherit`, the eight names below                                                                     | `inherit`; initialized once                                                         |
-| Bare font name        | `baskervaldx`, `concrete`, `garamond`, `gfsdidot`, `kpfonts`, `latinmodern`, `libertine`, `palatino` | Alias for `font=name`; no value allowed                                             |
-| `font-policy`         | `compatible`, `strict`                                                                               | `compatible` warns on the four documented pdfLaTeX fallbacks; strict errors instead |
-| `theorems`            | `normal`, `fancy`, `oldschool`, `none`, `inherit`                                                    | `oldschool`, except venue or a preloaded csthm default to inherit                   |
-| `numberwithin`        | `section`, `chapter`, `none`                                                                         | `section`; book defaults to `chapter`; explicit requests must match preloaded csthm |
-| `equations`           | `inherit`, `section`, `chapter`, `none`                                                              | `inherit`; independent of theorem numbering; chapter requires chapter counter       |
-| `paragraphs`          | `runin`, `inherit`                                                                                   | `runin`, except venue inherits                                                      |
-| `cleveref`            | `auto`, `true`, `false`; bare means true                                                             | `auto`; references makes auto immediate; preloaded csthm policy is respected        |
-| Feature options below | Bare, `=true`, `=false`                                                                              | All false                                                                           |
-| `draft`               | Bare, `=true`, `=false`                                                                              | false; true also enables annotations                                                |
-| `final`               | Bare only                                                                                            | Selects draft=false; does not disable an explicitly enabled annotations feature     |
-| `sanshdr`             | Bare, `=true`, `=false`                                                                              | false; true implies layout and makes title/section/paragraph fonts bold sans        |
-| `lastpage`            | Bare, `=true`, `=false`                                                                              | false; true implies layout; book header displays page/last-page                     |
+| Option                | Accepted values                                   | Default / effect                                                                    |
+| --------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `mode`                | `article`, `manuscript`, `book`, `venue`          | `article`; see above                                                                |
+| `font`                | `inherit`, the eight names below                  | `inherit`; initialized once                                                         |
+| `font-policy`         | `compatible`, `strict`                            | `compatible` warns on the four documented pdfLaTeX fallbacks; strict errors instead |
+| `theorems`            | `normal`, `fancy`, `oldschool`, `none`, `inherit` | `oldschool`, except venue or a preloaded csthm default to inherit                   |
+| `numberwithin`        | `section`, `chapter`, `none`                      | `section`; book defaults to `chapter`; explicit requests must match preloaded csthm |
+| `equations`           | `inherit`, `section`, `chapter`, `none`           | `inherit`; independent of theorem numbering; chapter requires chapter counter       |
+| `paragraphs`          | `runin`, `inherit`                                | `runin`, except venue inherits                                                      |
+| `cleveref`            | `auto`, `true`, `false`; bare means true          | `auto`; references makes auto immediate; preloaded csthm policy is respected        |
+| Feature options below | Bare, `=true`, `=false`                           | All false                                                                           |
+| `draft`               | Bare, `=true`, `=false`                           | false; true also enables annotations                                                |
+| `final`               | Bare only                                         | Selects draft=false; does not disable an explicitly enabled annotations feature     |
+| `sanshdr`             | Bare, `=true`, `=false`                           | false; true implies layout and makes title/section/paragraph fonts bold sans        |
+| `lastpage`            | Bare, `=true`, `=false`                           | false; true implies layout; book header displays page/last-page                     |
 
 `numberwithin` configures csthm-owned theorems; it does not alter a class-owned theorem system under `theorems=inherit`. `lastpage` changes only the optional book header. `draft,annotations=false` and `lastpage,layout=false` are contradictory requests.
 
@@ -129,6 +128,8 @@ The common named-font loader uses `fontenc[T1]`, `sansmath` and `bm` with pdfLaT
 
 All named configurations retain lining/tabular numeral requests. OpenType faces are resolved through fontspec by distributed filenames, with an explicit missing-file error and no unrelated substitution. KP Fonts uses its native loader. Files must be installed in the TeX distribution; local OS font names are not assumed. `\CsmathSelectedFont` and `\CsmathEffectiveFont` expose the distinction between a request and its realized configuration.
 
+With `font=concrete`, we take the symbols that Euler Math lacks from MnSymbol and set the remaining ones in New Computer Modern Math, so that no symbol is missing from the PDF.
+
 Named fonts use CM calligraphic for Latin Modern/Concrete, STIX calligraphic for the other families, STIX blackboard alphabets (BBOLDX upright for Palatino), and Dutch script. Public alphabets are `\mathcal`, `\mathbfcal`, `\mathbb`, `\mathbfbb`, `\mathbbi`, `\mathbfbbi`, `\mathscr`, `\mathbfscr`, `\mathsf`, and `\mathtt`. Palatino has STIX italic blackboard forms as well as its established BBOLDX upright forms. Under inherit, existing alphabets are left intact; using an unavailable extended alphabet produces an explanatory error instead of silently selecting a different font.
 
 pdfLaTeX loads `bm` after font setup, with `bmmax=0`, `hmmax=0` if not already supplied. Local math-family reuse is disabled (`localmathalphabets=0`) because nested matrices can otherwise change earlier glyphs in a formula. Bold calligraphic, script and blackboard helpers reuse their declared bold versions through `\boldsymbol`; `\mathbf` uses `\boldsymbol{\mathrm{…}}`. This also bolds Greek input, unlike traditional pdfTeX’s Latin-only `\mathbf`. pdfTeX still has a hard 16-family limit; documents using further custom alphabets may need LuaLaTeX. LuaLaTeX uses unicode-math bold facilities. The Concrete profile requires an Euler Math font containing mathematical italic Greek. The KP profile requires a `kpfonts-otf` release providing its `fakedscripts` option. Euler, Latin Modern, Garamond and Pagella math bases retain the legacy synthetic bold/slant settings where no separate bold math face is selected; KP Math uses its supplied bold face. Mathematical sans/mono settings retain the original per-font choices; KP Fonts retains its native mathematical sans/mono alphabets. Latin Modern uses its actual bold sans/mono faces; LuaLaTeX mono bold uses `lmmonolt10-bold.otf` and its bold oblique companion.
@@ -159,7 +160,7 @@ These options control theorem numbering and appearance.
 | Option          | Values/default                                      | Effect                                                                            |
 | --------------- | --------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `compatibility` | `none` (default), `legacy-article`, `legacy-book`   | The theorem bundle below; contradictory explicit choices fail.                    |
-| `counters`      | `independent` (default), `shared`                   | Forward to csthm; shared uses native ntheorem counters without aliascnt.                                    |
+| `counters`      | `independent` (default), `shared`                   | Forward to csthm; shared uses native ntheorem counters without aliascnt.          |
 | `families`      | `standard` (default), `extended`                    | 45 or 52 family pairs.                                                            |
 | `starred`       | `unnumbered` (default), `legacy`                    | Non-stepping stars, or the historical 42 numbered/stepping stars.                 |
 | `appearance`    | `modern` (default), `legacy-article`, `legacy-book` | Group fonts/symbols/membership; article requires oldschool, book requires normal. |
@@ -229,7 +230,7 @@ Core `\Pr` intentionally uses `\mathop{\mathsf{Pr}}`. It is set during package l
 
 With boxes, `\begin{nestedbar}[width] … \end{nestedbar}` supports nesting and page splits (default width `\hsize`). With index, `\term{text}` writes an index entry and italicizes the text. These do not load their dependencies on first use; term diagnoses a disabled feature.
 
-With layout, the retained font-setting commands are `\partfont`, `\partlabelfont`, `\chapterfont`, `\chapterlabelfont`, `\sectionfont`, `\sectionnumfont`, `\subsectionfont`, `\subsubsectionfont`, `\titlefont`, `\subtitlefont`, `\authorfont`, `\institutefont`, and `\datefont`. They accept font switches. `\subtitle` and `\institute` store text displayed on the optional title; `\goldenunit` controls book-title spacing. Book layout applies ruled part/chapter headings, small-caps section/TOC typography, running headers and the legacy title design. Article/manuscript layout uses the legacy article section/title conventions. Chapter/part controls affect the book design; title and section controls affect their respective layouts. Avoid layout with classes whose heading system must remain authoritative.
+With layout, the retained font-setting commands are `\partfont`, `\partlabelfont`, `\chapterfont`, `\chapterlabelfont`, `\sectionfont`, `\sectionnumfont`, `\subsectionfont`, `\subsubsectionfont`, `\titlefont`, `\subtitlefont`, `\authorfont`, `\institutefont`, and `\datefont`. They accept font switches. `\subtitle` and `\institute` store text displayed on the optional title; `\goldenunit` controls book-title spacing. Book layout applies ruled part/chapter headings, small-caps section/TOC typography, running headers and the legacy title design. Article/manuscript layout sets sections in `\large` bold type, subsections in bold type at `\normalsize`, and subsubsections as run-in headings in small capitals, where a run-in heading gains a period unless it ends with its own punctuation, and it uses a compact title block, with a `\large` bold title, authors in `\small` small capitals, affiliations and date in `\footnotesize`, and tight spacing without `center` list padding; `\authorfont` and `\institutefont` override the author and affiliation fonts. Chapter/part controls affect the book design; title and section controls affect their respective layouts. Avoid layout with classes whose heading system must remain authoritative.
 
 With annotations, `\added`, `\changed`, `\missing`, `\removed`, `\citelater`, `\fixme`, `\notes`, `\query`, and `\todo` accept one argument. Arguments may contain paragraphs. Draft shows colored text and margin stars; removed content has a colored “Removed” label, supporting mathematics and paragraphs without fragile strikeout processing. **Final retains the argument of `\added` and `\changed` as accepted text.** `\changed` has one mandatory argument, not old/new arguments. Removed content and other editorial commands disappear. `\XXX[label]` shows a flag in draft and errors in final. `\newguymarker{name}{initials}{color}` accepts a command name with or without a backslash and creates an author annotation. Disabled annotation commands explain which feature to enable. Margin notes remain subject to normal narrow-margin/float placement constraints.
 
