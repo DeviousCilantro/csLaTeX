@@ -791,7 +791,8 @@
     openproblem*/Open Problem
 }
 \global \qedsymbol{\commonsymb}
-\RenewExpandableDocumentCommand{\proofSymbol}{}%
+% ntheorem writes the replacement text of \proofSymbol to the aux file.
+\renewcommand{\proofSymbol}%
 {%
     \the \qedsymbol
 }
