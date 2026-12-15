@@ -8,7 +8,7 @@ date modified: Wednesday, October 14th 2026, 3:27:55 am
 
 <!-- @format -->
 
-## cswhitepaper 5.2
+## cswhitepaper 5.2.1
 
 A style for collaborative white papers and technical reports. It combines ruled theorem formatting, author notes, revision markers, and draft or final modes.
 

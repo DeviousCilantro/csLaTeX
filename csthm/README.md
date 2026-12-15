@@ -8,7 +8,7 @@ date modified: Wednesday, October 14th 2026, 3:27:55 am
 
 <!-- @format -->
 
-## csthm 4.2.1
+## csthm 4.2.4
 
 Standalone theorem environments for theoretical computer science, built on `ntheorem`. Requires LaTeX **2022-06-01** or later. Supports pdfLaTeX, LuaLaTeX and XeLaTeX.
 
@@ -102,7 +102,7 @@ Each of these accepts an optional title and has an unnumbered `*` variant, for e
 | `\settheoremendsymbol{content}`, `\SetTheoremEndSymbol{content}` | Replace the theorem end symbol globally.                                         |
 | `\NoEndMark`                                                     | Suppress the current environment’s final mark (provided by `ntheorem`).          |
 
-Accent changes can occur in the preamble or between environments and affect subsequent default marks. They do **not** recolor ruled frames, headers, or the fixed `fancy` palette. A replacement symbol controls its own color unless it explicitly uses a colored command. `fancy` still omits theorem end marks after global symbol customization; an explicit family `end-symbol` enables them. The `ntheorem` proof controls, including `\qed`, remain available; compile three times when checking marks after displays or lists.
+Accent changes can occur in the preamble or between environments and affect subsequent default marks. They do **not** recolor ruled frames, headers, or the fixed `fancy` palette. A replacement symbol controls its own color unless it explicitly uses a colored command. `fancy` still omits theorem end marks after global symbol customization; an explicit family `end-symbol` enables them. The `ntheorem` proof controls, including `\qed`, remain available; compile three times when checking marks after displays or lists. A proof or theorem that ends with a display (`\[ \]`, `equation`, `align` and their starred forms) gets its end mark flush right on the last line of the display, so no `\qedhere` is needed. An end mark at the end of a paragraph keeps at least 1em of space before it; TeX rebreaks the paragraph to make room, and moves the mark alone to a new line only as a last resort. A symbol of zero width keeps the old spacing.
 
 ### References and package order
 
@@ -138,7 +138,7 @@ With `auto`, `hyperref` may also be loaded after `csthm`. Deferred loading uses 
 
 ### Dependencies and font interactions
 
-- All configurations load `amsmath`, `ntheorem` with `amsmath,amsthm,hyperref,thmmarks`, `enumitem`, and **`xcolor` with `dvipsnames,table,x11names`**. Named colors and table coloring are intentionally global facilities, even with no style. `amssymb` supplies symbols unless `unicode-math` is already loaded.
+- All configurations load `amsmath`, `ntheorem` with `amsmath,amsthm,hyperref,thmmarks`, `etoolbox`, `enumitem`, and **`xcolor` with `dvipsnames,table,x11names`**. Named colors and table coloring are intentionally global facilities, even with no style. `amssymb` supplies symbols unless `unicode-math` is already loaded.
 - Only `normal` and `fancy` load TikZ-backed `mdframed`. `oldschool` and auxiliary-only loading introduce neither `mdframed` nor TikZ. Other packages may load them independently.
 - A preloaded `mdframed` must use `framemethod=TikZ` for framed styles. An incompatible backend is an error. A preloaded `ntheorem` must already have all four required options.
 - Modern `xcolor` accepts subsequent options through native option processing. Older versions require `\usepackage[dvipsnames,table,x11names]{xcolor}` at the **initial** load, or `\PassOptionsToPackage{dvipsnames,table,x11names}{xcolor}` before whichever class/package first loads it. `csthm` neither patches xcolor internals nor conceals option clashes.

@@ -6,7 +6,7 @@
 % License : LPPL v1.3c
 
 \NeedsTeXFormat{LaTeX2e}[2022/06/01]
-\ProvidesPackage{csthm}[2026/10/10 v4.2.1 Theorem environment suite for theoretical computer science]
+\ProvidesPackage{csthm}[2026/12/15 v4.2.4 Theorem environment suite for theoretical computer science]
 
 \makeatletter
 \ExplSyntaxOn
@@ -475,7 +475,16 @@
         \if@newlist \@noitemerr \fi
         \ifhmode
             \ifdim \lastskip >\z@ \unskip \fi
-            #1\unskip\par
+            % A display leaves an empty paragraph. If ntheorem offered a place
+            % for the mark in it, the mark is not set here: ntheorem records it
+            % in the aux file, and the next run sets it on the last line of the
+            % display. Other empty paragraphs keep the mark.
+            \ifnum \lastnodetype = \m@ne
+                \ifcslatex@endmarksite \else #1\fi
+            \else
+                #1
+            \fi
+            \unskip\par
         \fi
         \if@noparlist \else
             \ifdim \lastskip >\z@
@@ -486,8 +495,73 @@
             \@endparenv
         \fi
     }
+    % The flag is true from the last place ntheorem offered for an end mark
+    % until the next paragraph or display starts. Without an aux file the
+    % mark cannot move, so the flag stays false.
+    \newif \ifcslatex@endmarksite
+    \global \let \cslatex@SetEndMark \SetEndMark
+    \gdef \SetEndMark
+    {\if@filesw \global \cslatex@endmarksitetrue \fi \cslatex@SetEndMark}
+    \AddToHook {para/begin} {\global \cslatex@endmarksitefalse}
+    \everydisplay \expandafter
+    {\the \everydisplay \global \cslatex@endmarksitefalse}
     \global \let \cslatex@ntheoremendmarkpatched \@empty
 } {}
+
+% ntheorem places an end mark after \unskip\nobreak\hfill\nobreak, so on a full
+% last line the mark touches the last word. The glue below keeps at least 1em
+% before the mark, so TeX breaks the paragraph to make room for it. A break
+% before the mark costs 9999, so the mark goes alone to a new line only as a
+% last resort; the \hfil then keeps the line before it ragged, and \null keeps
+% the \hfill after the break. A symbol of zero width keeps ntheorem's glue, so
+% an empty symbol never adds a line.
+\box_new:N \l__csthm_endmark_box
+\cs_new_protected:Npn \csThmEndMarkSkip
+{
+    \hbox_set:Nn \l__csthm_endmark_box { \use:c { \InTheoType Symbol } }
+    \unskip
+    \nobreak
+    \dim_compare:nNnF { \box_wd:N \l__csthm_endmark_box } = { \c_zero_dim }
+    {
+        \hfil
+        \penalty 9999 \scan_stop:
+        \hskip 1em \scan_stop:
+        \null
+        \nobreak
+    }
+    \hfill
+    \nobreak
+}
+% In a list with a right margin, ntheorem moves the mark into the margin with a
+% negative skip. TeX drops a line as soon as it is overfull at a breakpoint, so
+% a breakpoint before that skip could push a mark that fits to a new line.
+\ExplSyntaxOff
+\RequirePackage{etoolbox}
+\patchcmd{\cslatex@SetEndMark}
+    {\hskip-\rightmargin}
+    {\ifhmode\nobreak\fi\hskip-\rightmargin}
+    {}
+    {\PackageWarningNoLine{csthm}{Could not protect the ntheorem list end-mark correction}}
+\ExplSyntaxOn
+\gdef \endtrivlist
+{
+    \@endtrivlist {\PotEndMark {\csThmEndMarkSkip}}
+}
+\gdef \@endtheorem
+{
+    \expandafter
+    \ifx \csname \InTheoType Symbol \endcsname \@empty \setendmarkfalse \fi
+    \@endtrivlist
+    {
+        \ifsetendmark
+            \csThmEndMarkSkip
+            \csname \InTheoType Symbol \endcsname
+            \setendmarkfalse
+        \fi
+    }
+    \ifsetendmark \OrganizeTheoremSymbol \else \global \setendmarktrue \fi
+    \csname \InTheoType @postwork \endcsname
+}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % List and framing dependencies

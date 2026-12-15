@@ -18,13 +18,13 @@ LaTeX packages for mathematics, theoretical computer science, cryptography and t
 | ------------------------------------------- | ------- | -------------------------------------------------------------------- |
 | [codelines](codelines/README.md)            | 2.1.0   | Pseudocode with nested line numbering and references.                |
 | [csmath](csmath/README.md)                  | 1.2.3   | Mathematics, fonts, theorems and optional document features.         |
-| [csdeferproofs](csdeferproofs/README.md)    | 3.0.2   | Inline proofs or proofs deferred to an appendix.                     |
+| [csdeferproofs](csdeferproofs/README.md)    | 3.1.1   | Inline proofs or proofs deferred to an appendix.                     |
 | [csextras](csextras/README.md)              | 2.0     | Optional tables, diagrams, lists, bibliography and other utilities.  |
 | [cslecture](cslecture/README.md)            | 4.0.1   | Individual lectures, course books and scribe notes.                  |
 | [cspresentation](cspresentations/README.md) | 3.2     | Beamer theme based on Metropolis and the Nord palette.               |
 | [csresume](csresume/README.md)              | 5.4     | Academic CVs and résumés.                                            |
-| [csthm](csthm/README.md)                    | 4.2.1   | Theorem and proof environments.                                      |
-| [cswhitepaper](cswhitepaper/README.md)      | 5.2     | Technical reports and author annotations.                            |
+| [csthm](csthm/README.md)                    | 4.2.4   | Theorem and proof environments.                                      |
+| [cswhitepaper](cswhitepaper/README.md)      | 5.2.1   | Technical reports and author annotations.                            |
 | [eudoxus](eudoxus/README.md)                | 2.0.1   | An independent pdfLaTeX mathematics framework.                       |
 | [llncscrypto](llncscrypto/README.md)        | 4.0.3   | Extensions for Springer LNCS papers.                                 |
 | [tcscrypto](tcscrypto/README.md)            | 3.10.0  | Complexity and cryptography notation, pseudocode and protocol boxes. |

@@ -8,7 +8,7 @@ date modified: Wednesday, October 14th 2026, 3:27:55 am
 
 <!-- @format -->
 
-## csdeferproofs 3.0.2
+## csdeferproofs 3.1.1
 
 In-memory deferred proofs for conference and full-version sources. Author: Agni Datta. License: LPPL v1.3c. Requires LaTeX 2022-06-01 or newer. It loads no theorem package, reference package, or external proof framework and writes no external proof-body file.
 
@@ -140,7 +140,7 @@ Modern llncscrypto keeps cleveref and zref-clever separate; use the selected pro
 
 When `proof` exists, both modes use that environment with the resolved optional heading. The active theorem system owns font, spacing and QED placement; csdeferproofs appends no extra mark. Its documented symbol setters remain effective. Display endings follow that provider’s rules: with amsthm, use its `\qedhere` when a mark inside the display is wanted. No automatic amsthm display-placement extension is claimed.
 
-Without a proof environment, a small local fallback uses `\parhead` if available, otherwise an italic run-in heading. It uses an available public proof symbol or a small drawn square. It does not redefine `\paragraph`, choose fonts, or alter page layout. The fallback’s final mark is a paragraph-end mark, not an automatic display-equation placement system.
+Without a proof environment, a small local fallback uses `\parhead` if available, otherwise an italic run-in heading. It uses an available public proof symbol or a small drawn square. It does not redefine `\paragraph`, choose fonts, or alter page layout. The fallback’s final mark is a paragraph-end mark, not an automatic display-equation placement system. It keeps at least 1em of space before it and goes alone to a new line only as a last resort.
 
 Independent usage:
 

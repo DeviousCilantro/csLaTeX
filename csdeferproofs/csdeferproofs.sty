@@ -5,7 +5,7 @@
 % License: LPPL v1.3c
 
 \NeedsTeXFormat{LaTeX2e}[2022/06/01]
-\ProvidesPackage{csdeferproofs}[2026/10/10 v3.0.2 Reliable deferred and inline proofs]
+\ProvidesPackage{csdeferproofs}[2026/12/15 v3.1.1 Reliable deferred and inline proofs]
 \ExplSyntaxOn
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -384,7 +384,14 @@
             \enspace
         }
         #2
+        % At least 1em before the mark; the mark goes alone to a new line
+        % only as a last resort.
         \unskip
+        \nobreak
+        \hfil
+        \penalty 9999 \scan_stop:
+        \hskip 1em \scan_stop:
+        \null
         \nobreak
         \hfill
         \cs_if_exist:NTF \proofSymbol

@@ -6,7 +6,7 @@
 % License : LPPL v1.3c
 
 \NeedsTeXFormat{LaTeX2e}[2022/06/01]
-\ProvidesPackage{cswhitepaper}[2026/08/25 v5.2 Style for professional whitepapers and reports]
+\ProvidesPackage{cswhitepaper}[2026/12/15 v5.2.1 Style for professional whitepapers and reports]
 
 \RequirePackage{l3keys2e}
 \makeatletter
@@ -389,7 +389,16 @@
         \if@newlist \@noitemerr \fi
         \ifhmode
             \ifdim \lastskip >\z@ \unskip \fi
-            #1\unskip\par
+            % A display leaves an empty paragraph. If ntheorem offered a place
+            % for the mark in it, the mark is not set here: ntheorem records it
+            % in the aux file, and the next run sets it on the last line of the
+            % display. Other empty paragraphs keep the mark.
+            \ifnum \lastnodetype = \m@ne
+                \ifcslatex@endmarksite \else #1\fi
+            \else
+                #1
+            \fi
+            \unskip\par
         \fi
         \if@noparlist \else
             \ifdim \lastskip >\z@
@@ -400,6 +409,16 @@
             \@endparenv
         \fi
     }%
+    % The flag is true from the last place ntheorem offered for an end mark
+    % until the next paragraph or display starts. Without an aux file the
+    % mark cannot move, so the flag stays false.
+    \newif \ifcslatex@endmarksite
+    \global \let \cslatex@SetEndMark \SetEndMark
+    \gdef \SetEndMark
+    {\if@filesw \global \cslatex@endmarksitetrue \fi \cslatex@SetEndMark}
+    \AddToHook {para/begin} {\global \cslatex@endmarksitefalse}
+    \everydisplay \expandafter
+    {\the \everydisplay \global \cslatex@endmarksitefalse}
     \global \let \cslatex@ntheoremendmarkpatched \@empty
 }{}
 \RequirePackage{bm}
