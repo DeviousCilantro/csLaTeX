@@ -1622,4 +1622,21 @@
     \group_end:
 }
 \ExplSyntaxOff
+% llncs joins alphabetic citation labels with a bare comma, so a long \cite
+% list cannot break across lines. Allow a break after each comma with the
+% kernel's penalty; the printed citations do not change. Babel keeps the
+% class definition in \org@@citex.
+\def\csLlncsCiteBreaks#1{%
+    \ifdefined#1%
+        \patchcmd#1{\def\@citea{,}}{\def\@citea{,\penalty\@m}}{}{}%
+        \patchcmd#1{\def\@citea{,}}{\def\@citea{,\penalty\@m}}{}{}%
+    \fi
+}
+\AddToHook{begindocument/before}[llncscrypto/cite-breaks]{%
+    \@ifclassloaded{llncs}{%
+        \RequirePackage{etoolbox}%
+        \csLlncsCiteBreaks\@citex
+        \csLlncsCiteBreaks\org@@citex
+    }{}%
+}
 \endinput
