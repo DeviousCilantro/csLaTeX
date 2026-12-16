@@ -3319,6 +3319,41 @@
         \expandafter\setlength\csname #1\endcsname{#2}}{}%
 }
 
+% The panels of a code figure are top-aligned cells of a tabular, each starting
+% with \vspace{0pt}, so the first row has the height of the array strut and
+% the panels hang below it. That strut would add empty space above the panels
+% and make the top padding of codebox larger than the bottom one. So codebox
+% sets its content in a box and removes the strut height of a tabular that
+% stands directly in the box, as the first one there; other content is kept.
+\newsavebox{\tcs@codebox@content}
+\newdimen\tcs@codebox@strut
+\newcount\tcs@codebox@level
+\newif\iftcs@codebox@watch
+\newcommand{\tcs@codebox@begin}{%
+    \begin{lrbox}{\tcs@codebox@content}%
+    \global\tcs@codebox@strut=\z@
+    \global\tcs@codebox@watchtrue
+    \global\tcs@codebox@level=\currentgrouplevel
+}
+\newcommand{\tcs@codebox@tabular}{%
+    \iftcs@codebox@watch
+        \ifnum\currentgrouplevel=\numexpr\tcs@codebox@level+1\relax
+            \global\tcs@codebox@watchfalse
+            \global\tcs@codebox@strut=\dimexpr\arraystretch\ht\strutbox
+                \ifdefined\extrarowheight+\extrarowheight\fi\relax
+        \fi
+    \fi
+}
+\AddToHook{env/tabular/begin}[tcscrypto/code-figures]{\tcs@codebox@tabular}
+\newcommand{\tcs@codebox@end}{%
+    \end{lrbox}%
+    \global\tcs@codebox@watchfalse
+    \ifdim\tcs@codebox@strut>\z@
+        \ht\tcs@codebox@content=\dimexpr\ht\tcs@codebox@content-\tcs@codebox@strut\relax
+    \fi
+    \usebox{\tcs@codebox@content}%
+}
+
 \newcommand{\tcs@codefigure@provide}{%
     \@ifpackageloaded{tcolorbox}{}{\RequirePackage{tcolorbox}}%
     \tcbuselibrary{skins}%
@@ -3353,8 +3388,9 @@
         \NewTColorBox{codebox}{O{}}{
             enhanced, center, colback=white, colframe=black, boxrule=0.4pt,
             arc=2pt, left=8pt, right=8pt, top=8pt, bottom=8pt, hbox,
-            before upper={\CodeNameStyle
+            before upper={\tcs@codebox@begin\CodeNameStyle
                 \ifdefined\codelinesresetlinenr\codelinesresetlinenr\fi},
+            after upper={\tcs@codebox@end},
             ##1}%
     }{}%
     \tcs@codefigure@length{ProofBoxSidePadding}{0.75em}%
