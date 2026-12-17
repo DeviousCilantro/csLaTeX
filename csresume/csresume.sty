@@ -4,7 +4,7 @@
 % Author: Agni Datta | https://github.com/agni-datta/csLaTeX
 % License: LaTeX Project Public License v1.3c
 \NeedsTeXFormat{LaTeX2e}[2022/06/01]
-\ProvidesExplPackage{csresume}{2026/12/15}{5.15.0}{Compact academic CVs}
+\ProvidesExplPackage{csresume}{2026/12/18}{5.16.0}{Compact academic CVs}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Options
@@ -13,6 +13,9 @@
 \bool_new:N \g__csresume_allowbreaks_bool
 \tl_new:N \g__csresume_accent_tl
 \tl_new:N \g__csresume_theme_tl
+\tl_new:N \g__csresume_names_tl
+\tl_new:N \g__csresume_labels_tl
+\tl_new:N \g__csresume_identifiers_tl
 \keys_define:nn {csresume}
 {
   accent .tl_gset:N = \g__csresume_accent_tl,
@@ -24,7 +27,22 @@
   theme .choices:nn = {classic, nord, nord-snow, nord-muted, nord-dark}
   {\tl_gset_eq:NN \g__csresume_theme_tl \l_keys_choice_tl},
   theme .value_required:n = true,
-  theme .initial:n = classic
+  theme .initial:n = classic,
+  % How the declared CV owner's name is set in author lists.
+  names .choices:nn = {sans, bold}
+  {\tl_gset_eq:NN \g__csresume_names_tl \l_keys_choice_tl},
+  names .value_required:n = true,
+  names .initial:n = sans,
+  % Numbered circles before publications, or no labels with flush-left entries.
+  labels .choices:nn = {circles, none}
+  {\tl_gset_eq:NN \g__csresume_labels_tl \l_keys_choice_tl},
+  labels .value_required:n = true,
+  labels .initial:n = circles,
+  % Identifiers on separate labelled lines, or as short links on the details line.
+  identifiers .choices:nn = {full, compact}
+  {\tl_gset_eq:NN \g__csresume_identifiers_tl \l_keys_choice_tl},
+  identifiers .value_required:n = true,
+  identifiers .initial:n = full
 }
 \ProcessKeyOptions [csresume]
 \ExplSyntaxOff
@@ -244,10 +262,7 @@
   \iftoggle{bbx:isbn}
   {\ifentrytype{article}{\printfield{issn}}{\printfield{isbn}}}
   {}%
-  \ifentrytype{unpublished}
-  {}%
-  {\usebibmacro{csresume:block}\printfield{note}}%
-  \usebibmacro{csresume:identifiers}%
+  \usebibmacro{csresume:note+identifiers}%
   \usebibmacro{csresume:block}%
   \usebibmacro{addendum+pubstate}%
   \setunit{\bibpagerefpunct}\newblock
@@ -395,6 +410,74 @@
 \DeclareFieldAlias{eprint:arXiv}{eprint:arxiv}
 \DeclareFieldFormat{eprint:iacr}{\__csresume_publication_identifier:nnn{ePrint}{#1}{https://eprint.iacr.org/#1}}
 
+% With identifiers=compact, a published note follows the details after a comma,
+% and each identifier is a short linked label (arXiv, ePrint, ECCC, DOI or URL)
+% on the same line, in the typewriter style of \cvlink.
+\cs_new_protected:Npn \__csresume_compact_link:nn #1#2
+{
+  \ifhyperref
+  {\exp_args:Ne \href {\exp_args:Ne \tl_to_str:n {#1}} {\texttt{#2}}}
+  {\texttt{#2}}
+  \nopunct
+}
+\cs_new_protected:Npn \__csresume_compact_url:n #1
+{
+  \regex_extract_once:nnNTF
+  { \A https?://(eprint[.]iacr[.]org|eccc[.]weizmann[.]ac[.]il/report)
+    /([0-9]{4})/([0-9]+)/? \Z }
+  {#1} \l__csresume_report_url_seq
+  {
+    \str_if_eq:eeTF { \seq_item:Nn \l__csresume_report_url_seq {2} } {eprint.iacr.org}
+    {\__csresume_compact_link:nn {#1}{ePrint}}
+    {\__csresume_compact_link:nn {#1}{ECCC}}
+  }
+  {\__csresume_compact_link:nn {#1}{URL}}
+}
+\cs_new_protected:Npn \__csresume_compact_sep:
+{\enspace\textbullet\enspace}
+\DeclareFieldFormat{csresume:link:url}{\__csresume_compact_url:n {#1}}
+\DeclareFieldFormat{csresume:link:doi}{\__csresume_compact_link:nn {https://doi.org/#1}{DOI}}
+\DeclareFieldFormat{csresume:link:eprint:arxiv}
+{\__csresume_compact_link:nn {https://arxiv.org/\abx@arxivpath/#1}{arXiv}}
+\DeclareFieldAlias{csresume:link:eprint:arXiv}{csresume:link:eprint:arxiv}
+\DeclareFieldFormat{csresume:link:eprint:iacr}
+{\__csresume_compact_link:nn {https://eprint.iacr.org/#1}{ePrint}}
+\newbibmacro*{csresume:links}
+{
+  \setunit{\addperiod\quad}
+  \iftoggle{bbx:eprint}
+  {
+    \iffieldundef{eprint}{}
+    {
+      \iffieldformatundef{csresume:link:eprint:\strfield{eprinttype}}
+      {\usebibmacro{eprint}}
+      {\printfield[csresume:link:eprint:\strfield{eprinttype}]{eprint}}
+      \setunit{\__csresume_compact_sep:}
+    }
+  }
+  {}
+  \iftoggle{bbx:url}
+  {\iffieldundef{url}{}{\printfield[csresume:link:url]{url}\setunit{\__csresume_compact_sep:}}}
+  {}
+  \iftoggle{bbx:doi}
+  {\iffieldundef{doi}{}{\printfield[csresume:link:doi]{doi}}}
+  {}
+}
+\newbibmacro*{csresume:note+identifiers}
+{
+  \str_if_eq:VnTF \g__csresume_identifiers_tl {compact}
+  {
+    \ifentrytype{unpublished}{}
+    {\usebibmacro{csresume:comma}\printfield{note}}
+    \usebibmacro{csresume:links}
+  }
+  {
+    \ifentrytype{unpublished}{}
+    {\usebibmacro{csresume:block}\printfield{note}}
+    \usebibmacro{csresume:identifiers}
+  }
+}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Publication Categories and Notes
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -504,11 +587,18 @@
 {
   \list{}
   {
-    \settowidth{\labelwidth}{\__csresume_bib_badge:nn {black}
-      {\int_compare:nNnT
-        {\g__csresume_bib_total_int} < {10} {0}
-        \int_use:N \g__csresume_bib_total_int}}
-    \setlength{\labelsep}{0.45em}
+    \str_if_eq:VnTF \g__csresume_labels_tl {none}
+    {
+      \setlength{\labelwidth}{0pt}
+      \setlength{\labelsep}{0pt}
+    }
+    {
+      \settowidth{\labelwidth}{\__csresume_bib_badge:nn {black}
+        {\int_compare:nNnT
+          {\g__csresume_bib_total_int} < {10} {0}
+          \int_use:N \g__csresume_bib_total_int}}
+      \setlength{\labelsep}{0.45em}
+    }
     \setlength{\leftmargin}{\labelwidth}
     \addtolength{\leftmargin}{\labelsep}
     \setlength{\itemindent}{0pt}
@@ -522,7 +612,9 @@
 {\endlist}
 {
   \int_gincr:N \g__csresume_bib_printed_int
-  \item[{\printtext[labelnumberwidth]{\__csresume_bib_number:}}]
+  \str_if_eq:VnTF \g__csresume_labels_tl {none}
+  {\item[]}
+  {\item[{\printtext[labelnumberwidth]{\__csresume_bib_number:}}]}
 }
 \cs_new_protected:Npn \__csresume_dagger:
 {(\textcolor{csresumeAccent}{\textdagger})}
@@ -560,12 +652,14 @@
 }
 \cs_new_eq:NN \__csresume_bib_given:n \mkbibnamegiven
 \cs_new_eq:NN \__csresume_bib_family:n \mkbibnamefamily
+\cs_new_protected:Npn \__csresume_bib_highlight:n #1
+{\str_if_eq:VnTF \g__csresume_names_tl {bold} {\textbf{#1}} {\textsf{#1}}}
 \cs_new_protected:Npn \__csresume_bib_name:nn #1#2
 {
   \str_if_eq:eeTF {\namepartgiven} {\g__csresume_bib_given_tl}
   {
     \str_if_eq:eeTF {\namepartfamily} {\g__csresume_bib_family_tl}
-    {\textsf{#2}} {#1{#2}}
+    {\__csresume_bib_highlight:n {#2}} {#1{#2}}
   }
   {#1{#2}}
 }

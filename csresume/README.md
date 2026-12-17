@@ -1,6 +1,6 @@
 # csresume 5.15.0
 
-An academic CV package with a compact institutional letterhead, dated entries, referee rows and columns, and BibLaTeX publication lists. It inherits the document class’s Computer Modern roman, sans-serif, typewriter and mathematics fonts. The `moresize` package supplies `\HUGE`. There are no font-selection options. The `accent` option selects the colour for the header initials, links and authorship markers. The `theme` option selects the classic design or one of four Nord themes.
+An academic CV package with a compact institutional letterhead, dated entries, referee rows and columns, and BibLaTeX publication lists. It inherits the document class’s Computer Modern roman, sans-serif, typewriter and mathematics fonts. The `moresize` package supplies `\HUGE`. There are no font-selection options. The `accent` option selects the colour for the header initials, links and authorship markers. The `theme` option selects the classic design or one of four Nord themes. Three opt-in publication options keep the defaults unchanged: `names=bold` sets the declared CV owner's name in bold instead of sans serif; `labels=none` drops the numbered circles and sets entries flush left; `identifiers=compact` places a published work's note after its details, separated by a comma, and replaces the identifier lines with short typewriter links (`arXiv`, `ePrint`, `ECCC`, `DOI`, `URL`) on the same line, separated by bullets.
 
 ## Requirements
 
