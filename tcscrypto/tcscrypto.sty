@@ -3377,11 +3377,17 @@
                 {\mathsf{##1}}}%
         }%
     }{}%
-    \@ifundefined{CodeNameStyle}{%
+    \ifdefined\algostyle
         \NewCommandCopy{\tcs@textalgostyle}{\algostyle}%
+    \fi
+    \@ifundefined{CodeNameStyle}{%
         \NewDocumentCommand{\CodeNameStyle}{}{%
-            \RenewCommandCopy{\algostyle}{\CodeAlgostyle}%
-            \RenewDocumentCommand{\varstyle}{m}{\tcs@textalgostyle{####1}\xspace}%
+            \ifdefined\tcs@textalgostyle
+                \RenewCommandCopy{\algostyle}{\CodeAlgostyle}%
+                \ifdefined\varstyle
+                    \RenewDocumentCommand{\varstyle}{m}{\tcs@textalgostyle{####1}\xspace}%
+                \fi
+            \fi
         }%
     }{}%
     \@ifundefined{codebox}{%
